@@ -1,0 +1,57 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "name": "OpenTelemetry Metrics",
+        "type": "graph",
+        "title": "OpenTelemetry Metrics",
+        "datasource": "Prometheus",
+        "targets": [
+          {
+            "expr": "otel_collector_received_spans_count",
+            "legendFormat": "Received Spans",
+            "refId": "A"
+          },
+          {
+            "expr": "otel_collector_sent_spans_count",
+            "legendFormat": "Sent Spans",
+            "refId": "B"
+          },
+          {
+            "expr": "otel_collector_dropped_spans_count",
+            "legendFormat": "Dropped Spans",
+            "refId": "C"
+          }
+        ],
+        "xaxis": {
+          "mode": "time",
+          "name": "Time",
+          "show": true
+        },
+        "yaxes": [
+          {
+            "format": "short",
+            "label": "Count",
+            "logBase": 1,
+            "max": null,
+            "min": null,
+            "show": true
+          },
+          {
+            "format": "short",
+            "label": "Count",
+            "logBase": 1,
+            "max": null,
+            "min": null,
+            "show": true
+          }
+        ]
+      }
+    ]
+  },
+  "title": "OpenTelemetry Metrics Dashboard",
+  "tags": [],
+  "timezone": "browser",
+  "schemaVersion": 26,
+  "version": 1
+}
