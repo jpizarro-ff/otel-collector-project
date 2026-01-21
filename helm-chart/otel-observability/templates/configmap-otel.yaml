@@ -1,0 +1,12 @@
+{{- if .Values.configMaps.otelCollector.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "otel-observability.fullname" . }}-otel-config
+  labels:
+    {{- include "otel-observability.labels" . | nindent 4 }}
+    app.kubernetes.io/component: otel-collector
+data:
+  otel-collector-config.yaml: |
+{{ .Files.Get "config/otel/otel-collector-config.yaml" | indent 4 }}
+{{- end }}

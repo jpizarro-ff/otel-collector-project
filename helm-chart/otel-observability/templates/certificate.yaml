@@ -1,0 +1,36 @@
+{{- if and .Values.otelCollector.tls.enabled .Values.otelCollector.tls.certManager.enabled }}
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ include "otel-observability.fullname" . }}-otel-collector-cert
+  labels:
+    {{- include "otel-observability.labels" . | nindent 4 }}
+    app.kubernetes.io/component: otel-collector
+spec:
+  secretName: {{ .Values.otelCollector.tls.secretName }}
+  duration: 2160h # 90 days
+  renewBefore: 360h # 15 days
+  subject:
+    organizations:
+      - {{ .Release.Namespace }}
+  isCA: false
+  privateKey:
+    algorithm: RSA
+    encoding: PKCS1
+    size: 2048
+  usages:
+    - server auth
+    - client auth
+  dnsNames:
+    {{- if .Values.otelCollector.dns.hostname }}
+    - {{ .Values.otelCollector.dns.hostname }}
+    {{- end }}
+    - {{ include "otel-observability.fullname" . }}-otel-collector
+    - {{ include "otel-observability.fullname" . }}-otel-collector.{{ .Release.Namespace }}
+    - {{ include "otel-observability.fullname" . }}-otel-collector.{{ .Release.Namespace }}.svc
+    - {{ include "otel-observability.fullname" . }}-otel-collector.{{ .Release.Namespace }}.svc.cluster.local
+  issuerRef:
+    name: {{ .Values.otelCollector.tls.certManager.issuerName }}
+    kind: {{ .Values.otelCollector.tls.certManager.issuerKind }}
+    group: cert-manager.io
+{{- end }}

@@ -1,0 +1,15 @@
+apiVersion: v2
+name: otel-observability
+description: A Helm chart for OpenTelemetry Collector, Prometheus, and Grafana observability stack
+type: application
+version: 0.1.0
+appVersion: "1.0"
+keywords:
+  - opentelemetry
+  - prometheus
+  - grafana
+  - observability
+  - monitoring
+maintainers:
+  - name: Your Name
+    email: your.email@example.com

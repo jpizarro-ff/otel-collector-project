@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "otel-observability.fullname" . }}-otel-collector
+  labels:
+    {{- include "otel-observability.labels" . | nindent 4 }}
+    app.kubernetes.io/component: otel-collector
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "otel-observability.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: otel-collector
+  template:
+    metadata:
+      labels:
+        {{- include "otel-observability.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: otel-collector
+    spec:
+      containers:
+      - name: otel-collector
+        image: "{{ .Values.otelCollector.image.repository }}:{{ .Values.otelCollector.image.tag }}"
+        imagePullPolicy: {{ .Values.otelCollector.image.pullPolicy }}
+        command: ["--config=/etc/otel-collector-config.yaml"]
+        ports:
+        - name: otlp-grpc
+          containerPort: {{ .Values.otelCollector.service.ports.grpc }}
+          protocol: TCP
+        - name: otlp-http
+          containerPort: {{ .Values.otelCollector.service.ports.http }}
+          protocol: TCP
+        - name: metrics
+          containerPort: {{ .Values.otelCollector.service.ports.metrics }}
+          protocol: TCP
+        - name: prometheus
+          containerPort: {{ .Values.otelCollector.service.ports.prometheus }}
+          protocol: TCP
+        - name: health
+          containerPort: {{ .Values.otelCollector.service.ports.healthCheck }}
+          protocol: TCP
+        volumeMounts:
+        - name: config
+          mountPath: /etc
+        resources:
+          {{- toYaml .Values.otelCollector.resources | nindent 10 }}
+        livenessProbe:
+          httpGet:
+            path: /
+            port: health
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /
+            port: health
+          initialDelaySeconds: 10
+          periodSeconds: 5
+      volumes:
+      - name: config
+        configMap:
+          name: {{ include "otel-observability.fullname" . }}-otel-config
